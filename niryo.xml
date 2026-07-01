@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+============================================================
+niryo.xml  Modelo MuJoCo del Niryo Ned2
+Escena: Apilamiento Genetico (ADN)  Tarea N2
+ELE4001  Robotica | Universidad de O'Higgins
+============================================================
+
+LAYOUT SIMETRICO (vista superior, Y+ = frente del robot):
+
+         Y+
+         |
+         |   OUTPUT  (0, +0.40)    <- distancia 0.40m
+         |
+         |   [•A][•T] | [•C][•G]
+         |
+         |  A(-0.32,+0.14)   T(+0.32,+0.14)
+         |     <- 2cm gap ->
+         |  C(-0.32,-0.14)   G(+0.32,-0.14)
+         |
+  -------+-------  X  (robot en origen, Y=0)
+         |
+         |
+         |   STACK   (0, -0.40)    <- distancia 0.40m (simetrica)
+         |
+         Y-
+
+SIMETRIA VERIFICADA:
+  - Columnas izq/der: A sobre C (mismo X), T sobre G (mismo X)
+  - Par A/C centrado en Y=0: A en +0.14, C en -0.14
+  - Par T/G centrado en Y=0: T en +0.14, G en -0.14
+  - STACK y OUTPUT equidistantes: ambos a 0.40m del robot
+  - Gap A-C = Gap T-G = 2.0cm
+  - Gap C/G a STACK = Gap A/T a OUTPUT = 4.6cm
+============================================================
+-->
+
+<mujoco model="niryo_ned2_adn">
+
+    <compiler angle="radian"/>
+    <option gravity="0 0 0" timestep="0.002"/>
+
+    <!-- ================================================== -->
+    <!-- ASSETS                                              -->
+    <!-- ================================================== -->
+    <asset>
+        <texture name="grid" type="2d" builtin="checker"
+                 rgb1=".06 .08 .12" rgb2=".10 .12 .18"
+                 width="512" height="512"/>
+        <material name="grid" texture="grid" texrepeat="12 12" texuniform="true"/>
+
+        <mesh name="mesh_base"         file="stl/1base.stl"            scale="0.001 0.001 0.001"/>
+        <mesh name="mesh_shoulder"     file="stl/2shoulder.stl"        scale="0.001 0.001 0.001"/>
+        <mesh name="mesh_arm"          file="stl/3arm.stl"             scale="0.001 0.001 0.001"/>
+        <mesh name="mesh_elbow"        file="stl/4elbow.stl"           scale="0.001 0.001 0.001"/>
+        <mesh name="mesh_forearm"      file="stl/5forearm.stl"         scale="0.001 0.001 0.001"/>
+        <mesh name="mesh_wrist"        file="stl/6wrist.stl"           scale="0.001 0.001 0.001"/>
+        <mesh name="mesh_hand"         file="stl/7arm.stl"             scale="0.001 0.001 0.001"/>
+        <mesh name="mesh_gripper_body" file="stl/12grippier.stl"       scale="0.001 0.001 0.001"/>
+        <mesh name="mesh_gripper_izq"  file="stl/izquierdagripper.stl" scale="0.001 0.001 0.001"/>
+        <mesh name="mesh_gripper_der"  file="stl/derechagripper.stl"   scale="0.001 0.001 0.001"/>
+    </asset>
+
+    <!-- ================================================== -->
+    <!-- WORLDBODY                                           -->
+    <!-- ================================================== -->
+    <worldbody>
+
+        <!-- Iluminacion -->
+        <light name="luz_top"    pos="0  0   3.0" dir="0  0  -1" directional="true"  diffuse="0.85 0.85 0.85"/>
+        <light name="luz_frente" pos="0  1.5 1.5" dir="0 -1  -1" directional="false" diffuse="0.35 0.35 0.35"/>
+        <light name="luz_atras"  pos="0 -1.5 1.5" dir="0  1  -1" directional="false" diffuse="0.20 0.20 0.20"/>
+
+        <!-- Piso -->
+        <geom name="piso" type="plane" size="1.2 1.2 0.05" material="grid"/>
+
+        <!-- Circulo de alcance del robot: radio=0.504m -->
+        <geom name="circulo_alcance" type="cylinder"
+              size="0.504 0.0008" pos="0 0 0.0008"
+              rgba="0.85 0.85 0.90 0.18"
+              contype="0" conaffinity="0"/>
+
+        <!-- ============================================== -->
+        <!--  COLUMNA IZQUIERDA (X = -0.32)                 -->
+        <!--  A (azul)  encima de  C (verde)                -->
+        <!--  Centradas: A en Y=+0.14 | C en Y=-0.14        -->
+        <!-- ============================================== -->
+
+        <!-- ZONA A  ADENINA (azul) — centro (-0.32, +0.14) -->
+        <!-- Borde inf: Y=0.006 | Borde sup: Y=0.274        -->
+        <geom name="panel_zona_A" type="box"
+              size="0.13 0.13 0.003" pos="-0.32 0.14 0.003"
+              rgba="0.15 0.40 0.90 0.55"
+              contype="0" conaffinity="0"/>
+        <geom name="bordeA_L" type="box" size="0.004 0.134 0.008" pos="-0.454  0.14  0.008" rgba="0.20 0.50 0.95 1.0" contype="0" conaffinity="0"/>
+        <geom name="bordeA_R" type="box" size="0.004 0.134 0.008" pos="-0.186  0.14  0.008" rgba="0.20 0.50 0.95 1.0" contype="0" conaffinity="0"/>
+        <geom name="bordeA_F" type="box" size="0.138 0.004 0.008" pos="-0.32   0.006 0.008" rgba="0.20 0.50 0.95 1.0" contype="0" conaffinity="0"/>
+        <geom name="bordeA_B" type="box" size="0.138 0.004 0.008" pos="-0.32   0.274 0.008" rgba="0.20 0.50 0.95 1.0" contype="0" conaffinity="0"/>
+
+        <!-- ZONA C  CITOSINA (verde) — centro (-0.32, -0.14) -->
+        <!-- Borde sup: Y=-0.006 (gap 1.2cm con borde inf de A) -->
+        <!-- Borde inf: Y=-0.274                               -->
+        <geom name="panel_zona_C" type="box"
+              size="0.13 0.13 0.003" pos="-0.32 -0.14 0.003"
+              rgba="0.12 0.78 0.18 0.55"
+              contype="0" conaffinity="0"/>
+        <geom name="bordeC_L" type="box" size="0.004 0.134 0.008" pos="-0.454 -0.14  0.008" rgba="0.15 0.82 0.20 1.0" contype="0" conaffinity="0"/>
+        <geom name="bordeC_R" type="box" size="0.004 0.134 0.008" pos="-0.186 -0.14  0.008" rgba="0.15 0.82 0.20 1.0" contype="0" conaffinity="0"/>
+        <geom name="bordeC_F" type="box" size="0.138 0.004 0.008" pos="-0.32  -0.274 0.008" rgba="0.15 0.82 0.20 1.0" contype="0" conaffinity="0"/>
+        <geom name="bordeC_B" type="box" size="0.138 0.004 0.008" pos="-0.32  -0.006 0.008" rgba="0.15 0.82 0.20 1.0" contype="0" conaffinity="0"/>
+
+        <!-- ============================================== -->
+        <!--  COLUMNA DERECHA (X = +0.32)                   -->
+        <!--  T (rojo)  encima de  G (amarillo)             -->
+        <!--  Espejo exacto de columna izquierda            -->
+        <!-- ============================================== -->
+
+        <!-- ZONA T  TIMINA (rojo) — centro (+0.32, +0.14) -->
+        <geom name="panel_zona_T" type="box"
+              size="0.13 0.13 0.003" pos="0.32 0.14 0.003"
+              rgba="0.92 0.16 0.16 0.55"
+              contype="0" conaffinity="0"/>
+        <geom name="bordeT_L" type="box" size="0.004 0.134 0.008" pos=" 0.186  0.14  0.008" rgba="0.95 0.18 0.18 1.0" contype="0" conaffinity="0"/>
+        <geom name="bordeT_R" type="box" size="0.004 0.134 0.008" pos=" 0.454  0.14  0.008" rgba="0.95 0.18 0.18 1.0" contype="0" conaffinity="0"/>
+        <geom name="bordeT_F" type="box" size="0.138 0.004 0.008" pos=" 0.32   0.006 0.008" rgba="0.95 0.18 0.18 1.0" contype="0" conaffinity="0"/>
+        <geom name="bordeT_B" type="box" size="0.138 0.004 0.008" pos=" 0.32   0.274 0.008" rgba="0.95 0.18 0.18 1.0" contype="0" conaffinity="0"/>
+
+        <!-- ZONA G  GUANINA (amarillo) — centro (+0.32, -0.14) -->
+        <geom name="panel_zona_G" type="box"
+              size="0.13 0.13 0.003" pos="0.32 -0.14 0.003"
+              rgba="0.95 0.78 0.06 0.55"
+              contype="0" conaffinity="0"/>
+        <geom name="bordeG_L" type="box" size="0.004 0.134 0.008" pos=" 0.186 -0.14  0.008" rgba="0.97 0.80 0.08 1.0" contype="0" conaffinity="0"/>
+        <geom name="bordeG_R" type="box" size="0.004 0.134 0.008" pos=" 0.454 -0.14  0.008" rgba="0.97 0.80 0.08 1.0" contype="0" conaffinity="0"/>
+        <geom name="bordeG_F" type="box" size="0.138 0.004 0.008" pos=" 0.32  -0.274 0.008" rgba="0.97 0.80 0.08 1.0" contype="0" conaffinity="0"/>
+        <geom name="bordeG_B" type="box" size="0.138 0.004 0.008" pos=" 0.32  -0.006 0.008" rgba="0.97 0.80 0.08 1.0" contype="0" conaffinity="0"/>
+
+        <!-- ============================================== -->
+        <!--  ZONA STACK — ensamblaje (0, -0.40)            -->
+        <!--  Distancia al robot = 0.40m                    -->
+        <!--  Gap desde C/G = 4.6cm                         -->
+        <!-- ============================================== -->
+        <geom name="panel_stack" type="box"
+              size="0.15 0.08 0.003" pos="0 -0.40 0.003"
+              rgba="0.50 0.52 0.58 0.60"
+              contype="0" conaffinity="0"/>
+
+        <geom name="bordeS_L" type="box" size="0.004 0.084 0.010" pos="-0.154 -0.40  0.010" rgba="0.55 0.55 0.65 1.0" contype="0" conaffinity="0"/>
+        <geom name="bordeS_R" type="box" size="0.004 0.084 0.010" pos=" 0.154 -0.40  0.010" rgba="0.55 0.55 0.65 1.0" contype="0" conaffinity="0"/>
+        <geom name="bordeS_F" type="box" size="0.158 0.004 0.010" pos=" 0.00  -0.484 0.010" rgba="0.55 0.55 0.65 1.0" contype="0" conaffinity="0"/>
+        <geom name="bordeS_B" type="box" size="0.158 0.004 0.010" pos=" 0.00  -0.316 0.010" rgba="0.55 0.55 0.65 1.0" contype="0" conaffinity="0"/>
+
+        <geom name="stack_divisor" type="box"
+              size="0.003 0.076 0.014" pos="0 -0.40 0.014"
+              rgba="0.45 0.45 0.55 1.0"
+              contype="0" conaffinity="0"/>
+
+        <!-- Slot A-T (izquierdo) -->
+        <geom name="stack_slot_AT" type="box"
+              size="0.068 0.068 0.004" pos="-0.078 -0.40 0.007"
+              rgba="0.28 0.32 0.58 0.60"
+              contype="0" conaffinity="0"/>
+
+        <!-- Slot C-G (derecho) -->
+        <geom name="stack_slot_CG" type="box"
+              size="0.068 0.068 0.004" pos=" 0.078 -0.40 0.007"
+              rgba="0.22 0.48 0.28 0.60"
+              contype="0" conaffinity="0"/>
+
+        <!-- Marcadores: A(azul) T(rojo) | C(verde) G(amarillo) -->
+        <geom name="stk_A" type="cylinder" size="0.016 0.007" pos="-0.105 -0.40 0.015" rgba="0.18 0.46 0.96 0.95" contype="0" conaffinity="0"/>
+        <geom name="stk_T" type="cylinder" size="0.016 0.007" pos="-0.051 -0.40 0.015" rgba="0.96 0.18 0.18 0.95" contype="0" conaffinity="0"/>
+        <geom name="stk_C" type="cylinder" size="0.016 0.007" pos=" 0.051 -0.40 0.015" rgba="0.16 0.84 0.22 0.95" contype="0" conaffinity="0"/>
+        <geom name="stk_G" type="cylinder" size="0.016 0.007" pos=" 0.105 -0.40 0.015" rgba="0.97 0.80 0.08 0.95" contype="0" conaffinity="0"/>
+
+        <!-- ============================================== -->
+        <!--  ZONA OUTPUT — deposito final (0, +0.40)       -->
+        <!--  Distancia al robot = 0.40m (simetrico a STACK)-->
+        <!--  Gap desde A/T = 4.6cm                         -->
+        <!--  Formato identico al STACK                     -->
+        <!-- ============================================== -->
+        <geom name="panel_output" type="box"
+              size="0.15 0.08 0.003" pos="0 0.40 0.003"
+              rgba="0.88 0.88 0.92 0.60"
+              contype="0" conaffinity="0"/>
+
+        <geom name="bordeO_L" type="box" size="0.004 0.084 0.010" pos="-0.154  0.40  0.010" rgba="0.88 0.88 0.92 1.0" contype="0" conaffinity="0"/>
+        <geom name="bordeO_R" type="box" size="0.004 0.084 0.010" pos=" 0.154  0.40  0.010" rgba="0.88 0.88 0.92 1.0" contype="0" conaffinity="0"/>
+        <geom name="bordeO_F" type="box" size="0.158 0.004 0.010" pos=" 0.00   0.316 0.010" rgba="0.88 0.88 0.92 1.0" contype="0" conaffinity="0"/>
+        <geom name="bordeO_B" type="box" size="0.158 0.004 0.010" pos=" 0.00   0.484 0.010" rgba="0.88 0.88 0.92 1.0" contype="0" conaffinity="0"/>
+
+        <geom name="output_divisor" type="box"
+              size="0.003 0.076 0.014" pos="0 0.40 0.014"
+              rgba="0.70 0.70 0.76 1.0"
+              contype="0" conaffinity="0"/>
+
+        <!-- Slot A-T (izquierdo) -->
+        <geom name="output_slot_AT" type="box"
+              size="0.068 0.068 0.004" pos="-0.078 0.40 0.007"
+              rgba="0.32 0.38 0.62 0.50"
+              contype="0" conaffinity="0"/>
+
+        <!-- Slot C-G (derecho) -->
+        <geom name="output_slot_CG" type="box"
+              size="0.068 0.068 0.004" pos=" 0.078 0.40 0.007"
+              rgba="0.25 0.52 0.30 0.50"
+              contype="0" conaffinity="0"/>
+
+        <!-- Marcadores: A(azul) T(rojo) | C(verde) G(amarillo) -->
+        <geom name="out_A" type="cylinder" size="0.016 0.007" pos="-0.105 0.40 0.015" rgba="0.18 0.46 0.96 0.95" contype="0" conaffinity="0"/>
+        <geom name="out_T" type="cylinder" size="0.016 0.007" pos="-0.051 0.40 0.015" rgba="0.96 0.18 0.18 0.95" contype="0" conaffinity="0"/>
+        <geom name="out_C" type="cylinder" size="0.016 0.007" pos=" 0.051 0.40 0.015" rgba="0.16 0.84 0.22 0.95" contype="0" conaffinity="0"/>
+        <geom name="out_G" type="cylinder" size="0.016 0.007" pos=" 0.105 0.40 0.015" rgba="0.97 0.80 0.08 0.95" contype="0" conaffinity="0"/>
+
+        <!-- ============================================== -->
+        <!--  ROBOT NIRYO NED2                              -->
+        <!-- ============================================== -->
+        <body name="base_link" pos="0 0 0.065">
+            <geom name="base_geom" type="mesh" mesh="mesh_base" rgba="0.10 0.50 0.80 1"/>
+
+            <body name="shoulder_link" pos="0.0055 -0.0025 0.08">
+                <joint name="joint_1" type="hinge" axis="0 0 1" range="-3.05 3.05"/>
+                <geom type="mesh" mesh="mesh_shoulder" rgba="0.20 0.20 0.20 1"/>
+
+                <body name="arm_link" pos="0 0.005 0.02">
+                    <joint name="joint_2" type="hinge" axis="0 -1 0" range="-1.83 0.61"/>
+                    <geom type="mesh" mesh="mesh_arm" rgba="0.10 0.50 0.80 1"/>
+
+                    <body name="elbow_link" pos="0.02 0 0.225">
+                        <joint name="joint_3" type="hinge" axis="0 -1 0" range="-2.68 3.14"/>
+                        <geom type="mesh" mesh="mesh_elbow" rgba="0.10 0.50 0.80 1"/>
+
+                        <body name="forearm_link" pos="0.0475 0 0.03">
+                            <joint name="joint_4" type="hinge" axis="1 0 0" range="-2.09 2.09"/>
+                            <geom type="mesh" mesh="mesh_forearm" rgba="0.20 0.20 0.20 1"/>
+
+                            <body name="wrist_link" pos="0.209 0 -0.0065">
+                                <joint name="joint_5" type="hinge" axis="0 1 0" range="-1.92 1.92"/>
+                                <geom type="mesh" mesh="mesh_wrist" rgba="0.10 0.50 0.80 1"/>
+
+                                <body name="wrist_flex_link" pos="0.03 -0.002 0.0075">
+                                    <joint name="joint_6" type="hinge" axis="1 0 0" range="-2.53 2.53"/>
+                                    <geom type="mesh" mesh="mesh_hand" rgba="0.20 0.20 0.20 1"/>
+
+                                    <body name="tool_link" pos="0.0455 0.001 0.0025">
+                                        <geom type="mesh" mesh="mesh_gripper_body" rgba="0.10 0.10 0.10 1"/>
+
+                                        <body name="left_finger" pos="0 0 0">
+                                            <joint name="joint_base_to_left_finger"
+                                                   type="slide" axis="0 -1 0" range="0 0.02"/>
+                                            <geom type="mesh" mesh="mesh_gripper_izq" rgba="0.10 0.10 0.10 1"/>
+                                        </body>
+
+                                        <body name="right_finger" pos="0 0 0">
+                                            <joint name="joint_base_to_right_finger"
+                                                   type="slide" axis="0 1 0" range="0 0.02"/>
+                                            <geom type="mesh" mesh="mesh_gripper_der" rgba="0.10 0.10 0.10 1"/>
+                                        </body>
+                                    </body>
+                                </body>
+                            </body>
+                        </body>
+                    </body>
+                </body>
+            </body>
+        </body>
+
+    </worldbody>
+</mujoco>

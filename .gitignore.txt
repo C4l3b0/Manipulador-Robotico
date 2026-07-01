@@ -1,0 +1,6 @@
+Plaintext
+# Ignorar el entorno virtual
+.venv/
+venv/
+env/
+ENV/

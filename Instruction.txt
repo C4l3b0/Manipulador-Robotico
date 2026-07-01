@@ -1,0 +1,99 @@
+============================================================
+INSTRUCCIONES DE EJECUCIÓN — Manipulador Robótico Niryo Ned2
+Tarea N°2: Apilamiento Genético (ADN) + Precisión Electrónica
+ELE4001 – Robótica | Universidad de O'Higgins
+============================================================
+
+REQUISITOS PREVIOS
+------------------
+- Python 3.8 o superior instalado
+- Entorno virtual creado (ver paso 1)
+
+============================================================
+PASO 1: CONFIGURAR EL ENTORNO VIRTUAL (solo la primera vez)
+============================================================
+Doble clic en:  setup_env.bat
+O desde terminal:
+    python -m venv venv
+    venv\Scripts\activate
+    pip install -r requirements.txt
+
+============================================================
+PASO 2A: MODO SIMULACIÓN (sin robot físico)
+============================================================
+Abre DOS terminales en la carpeta del proyecto:
+
+Terminal 1 — Motor de simulación MuJoCo (visor 3D):
+    venv\Scripts\activate
+    python mujocoSimulation.py
+
+Terminal 2 — Panel de control de la rutina:
+    venv\Scripts\activate
+    python pickandplaceSim.py    ← Rutina automática apilamiento
+    ó
+    python justsim.py            ← Control manual con sliders
+
+============================================================
+PASO 2B: MODO ROBOT REAL (Niryo Ned2 conectado)
+============================================================
+1. Conectar PC al hotspot del robot Niryo Ned2
+   Password: niryorobot
+   IP del robot: 10.10.10.10
+
+2. Abre DOS terminales en la carpeta del proyecto:
+
+Terminal 1 — Motor de simulación MuJoCo (visor 3D):
+    venv\Scripts\activate
+    python mujocoSimulation.py
+
+Terminal 2 — Panel de control con robot real:
+    venv\Scripts\activate
+    python pickandplaceReal.py   ← Rutina automática real + simulación
+    ó
+    python sim2realSliders.py    ← Control manual real + simulación
+
+============================================================
+ARCHIVOS DEL PROYECTO
+============================================================
+mujocoSimulation.py  → Motor de simulación MuJoCo (gemelo digital)
+pickandplaceSim.py   → Rutina automática apilamiento (solo simulación)
+pickandplaceReal.py  → Rutina automática apilamiento (robot real + sim)
+justsim.py           → Control manual con sliders (solo simulación)
+sim2realSliders.py   → Control manual con sliders (robot real + sim)
+niryo.xml            → Modelo 3D del robot para MuJoCo
+cmd_joints.txt       → Archivo de comunicación entre procesos (IPC)
+requirements.txt     → Lista de dependencias Python
+setup_env.bat        → Script de configuración del entorno
+
+============================================================
+VALORES A CALIBRAR EN EL LABORATORIO
+============================================================
+Buscar en el código los comentarios marcados con:
+    # ✏️ MODIFICAR
+
+Estos indican los ángulos articulares (J1-J6) de cada zona
+de trabajo. Deberán ser ajustados según la distribución
+física real de las piezas en la mesa de laboratorio.
+
+Zonas que requieren calibración:
+    - ZONA_A  : posición de las piezas de Adenina (azul)
+    - ZONA_T  : posición de las piezas de Timina (rojo)
+    - ZONA_C  : posición de las piezas de Citosina (verde)
+    - ZONA_G  : posición de las piezas de Guanina (amarillo)
+    - ZONA_STACK   : zona de ensamblaje de pares A-T / C-G
+    - ZONA_OUTPUT  : zona de salida (apilamiento final)
+
+Formato de cada pose:  [J1, J2, J3, J4, J5, J6, Gripper]
+Unidades:  grados (°) para J1-J6  |  metros para Gripper
+Gripper:   0.000 = Abierto  |  0.020 = Cerrado
+
+============================================================
+SEGURIDAD
+============================================================
+- NO ejecutar el robot sin revisar primero la secuencia en simulación
+- Verificar que las alturas de tránsito (J2/J3) sean suficientes
+  para evitar colisiones con las piezas y la mesa
+- El robot retorna a Home automáticamente al finalizar la rutina
+- En caso de emergencia: cerrar la ventana del panel de control
+
+============================================================

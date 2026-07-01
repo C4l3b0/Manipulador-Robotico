@@ -1,0 +1,17 @@
+# ============================================================
+# DEPENDENCIAS DEL PROYECTO — Manipulador Robótico Niryo Ned2
+# Tarea N°2: Apilamiento Genético (ADN)
+# ELE4001 – Robótica | Universidad de O'Higgins
+# ============================================================
+
+# Motor de simulación física 3D (gemelo digital)
+mujoco>=3.0.0
+
+# Cálculos matemáticos (conversión grados/radianes, arrays)
+numpy>=1.24.0
+
+# API de comunicación con el robot Niryo Ned2 real
+pyniryo>=1.1.2
+
+# NOTA: tkinter viene incluido en la instalación estándar de Python
+# y NO necesita instalarse con pip.
